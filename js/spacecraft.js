@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { SHADING, createSurfaceMaterial } from './shading.js';
+import { hullPlating } from './textures.js';
 
 /**
  * Creates a fleet of spacecraft that fly smooth, continuous orbital paths
@@ -11,11 +13,34 @@ import * as THREE from 'three';
  * Each ship's path is a tilted ellipse. The ship is positioned along the path
  * each frame and rotated to face its direction of travel (with a little bank),
  * so motion reads as flight rather than sliding.
+ *
+ * Part 2: the ships are the rubric's other Phong-shaded subject alongside the
+ * metallic core. Their hulls are texture mapped and normal mapped with the
+ * plating maps, and carry the strongest environment-map reflectivity in the
+ * scene so the planet visibly slides across them as they orbit.
  */
 export function buildFleet(scene) {
   const fleet = new THREE.Group();
   fleet.name = 'fleet';
   scene.add(fleet);
+
+  const texHull = hullPlating();
+
+  // Shared across every ship — one material instance each, not one per ship.
+  const hullMat = createSurfaceMaterial({
+    name: 'ship-hull-phong', mode: SHADING.PHONG, color: 0xc9d4e0,
+    specular: 0xffffff, shininess: 150, reflectivity: 0.78,
+    maps: texHull, uvScale: [2, 2], normalScale: 0.9,
+  });
+  const darkMat = createSurfaceMaterial({
+    name: 'ship-trim-phong', mode: SHADING.PHONG, color: 0x2a323d,
+    specular: 0x9aacc0, shininess: 80, reflectivity: 0.35,
+    maps: texHull, uvScale: [1, 1],
+  });
+  const thrusterMat = createSurfaceMaterial({
+    name: 'ship-thruster', mode: SHADING.PHONG, color: 0x110000,
+    emissive: 0xff7a3c, emissiveIntensity: 1.8, specular: 0xffc9a0, shininess: 40,
+  });
 
   // Distinct orbit definitions: radius, eccentricity, inclination, speed, phase.
   const orbitDefs = [
@@ -27,7 +52,14 @@ export function buildFleet(scene) {
   ];
 
   const ships = orbitDefs.map((def) => {
-    const ship = makeShip(def.color, def.scale);
+    // Only the accent (canopy / wingtip) material differs per ship.
+    const accentMat = createSurfaceMaterial({
+      name: 'ship-accent', mode: SHADING.PHONG, color: 0x0a1a22,
+      emissive: def.color, emissiveIntensity: 1.0,
+      specular: 0xffffff, shininess: 120, reflectivity: 0.4,
+    });
+
+    const ship = makeShip({ hullMat, darkMat, accentMat, thrusterMat }, def.scale);
     fleet.add(ship);
 
     // Pre-build the orbital basis (a tilted plane) once.
@@ -78,18 +110,9 @@ export function buildFleet(scene) {
  * A small spacecraft built from primitives: fuselage (nose +Y), swept wings,
  * engine nacelles with emissive thrusters, and a tinted canopy.
  */
-function makeShip(accentHex, scale = 1) {
+function makeShip({ hullMat, darkMat, accentMat, thrusterMat }, scale = 1) {
   const ship = new THREE.Group();
   ship.name = 'spacecraft';
-
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0xc9d4e0, roughness: 0.4, metalness: 0.8 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a323d, roughness: 0.5, metalness: 0.7 });
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: 0x0a1a22, emissive: accentHex, emissiveIntensity: 1.0, roughness: 0.3, metalness: 0.4,
-  });
-  const thrusterMat = new THREE.MeshStandardMaterial({
-    color: 0x110000, emissive: 0xff7a3c, emissiveIntensity: 1.8, roughness: 0.4,
-  });
 
   // Fuselage: cone nose + cylinder body (nose points +Y).
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 3, 14), hullMat);

@@ -67,7 +67,7 @@ canvas { display: block; }
   border: 1px solid var(--panel-border);
   border-radius: 10px;
   backdrop-filter: blur(8px);
-  min-width: 150px;
+  min-width: 188px;
 }
 .status-row { display: flex; justify-content: space-between; gap: 18px; font-size: 12px; }
 .status-label { color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; }
@@ -85,6 +85,8 @@ canvas { display: block; }
   justify-content: center;
   gap: 8px;
   pointer-events: auto;
+  /* The Part 2 toggles push this row wide, so keep it clear of the HUD edges. */
+  max-width: min(960px, calc(100vw - 40px));
 }
 
 .hud-btn {
@@ -179,4 +181,7 @@ kbd {
 @media (max-width: 640px) {
   #help-panel { width: calc(100vw - 40px); }
   #hud-title small { display: none; }
+  #hud-status { min-width: 0; padding: 8px 12px; }
+  .status-row { gap: 10px; font-size: 11px; }
+  .hud-btn { padding: 7px 10px; font-size: 11px; }
 }
