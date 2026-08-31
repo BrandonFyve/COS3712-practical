@@ -5,14 +5,14 @@ import * as THREE from 'three';
  *   - a banded gas-giant planet (procedural canvas texture)
  *   - a thin planetary ring
  *   - a procedural starfield (THREE.Points)
- *   - the "Sun" directional light + a soft ambient fill
  *
  * Returns the objects/handles main.js needs for the render loop.
  *
- * Note (scope): textures/lighting here exist only to make Part 1 look like a
- * coherent scene. The Part-2 lighting/shading/mapping deliverables (multiple
- * light types, Flat/Gouraud/Phong toggles, normal & environment maps) are NOT
- * implemented in this submission.
+ * The scene's lights all live in `lighting.js` (Part 2), so there is one place
+ * to read where each light type is used. This module is also what the cube
+ * camera in `main.js` captures for environment mapping: the planet, its ring
+ * and the starfield are exactly what should show up in the station's
+ * reflections.
  */
 export function buildEnvironment(scene) {
   const group = new THREE.Group();
@@ -21,16 +21,6 @@ export function buildEnvironment(scene) {
 
   // ---- Deep-space background colour + fog for depth ----
   scene.background = new THREE.Color(0x05070d);
-
-  // ---- Sun: directional light (simulates a distant star) ----
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
-  sun.position.set(-220, 90, 140);
-  scene.add(sun);
-  scene.add(new THREE.AmbientLight(0x35506b, 0.55));
-  // A faint teal rim fill from "below" so silhouettes read against space.
-  const rim = new THREE.DirectionalLight(0x2a6f7a, 0.5);
-  rim.position.set(120, -60, -120);
-  scene.add(rim);
 
   // ---- Gas-giant planet ----
   const planetTexture = makeGasGiantTexture();
@@ -52,7 +42,8 @@ export function buildEnvironment(scene) {
   const glowMat = new THREE.MeshBasicMaterial({
     color: 0x3fa6b8,
     transparent: true,
-    opacity: 0.08,
+    // Kept low: the renderer now tone-maps, which lifts additive blends.
+    opacity: 0.035,
     side: THREE.BackSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -76,7 +67,7 @@ export function buildEnvironment(scene) {
     stars.rotation.y += dt * 0.0015;
   }
 
-  return { group, planet, ring, stars, sun, update };
+  return { group, planet, ring, stars, update };
 }
 
 /**

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Helix Station — COS3712 Assessment 2</title>
+  <title>Helix Station — COS3712 Assessments 2 &amp; 4</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2341e2c8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffb454'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/style.css" />
 
@@ -28,7 +28,7 @@
     <header id="hud-title">
       <span class="hud-mark">◎</span>
       <span>HELIX STATION</span>
-      <small>COS3712 · Assessment 2</small>
+      <small>COS3712 · Assessments 2 &amp; 4</small>
     </header>
 
     <div id="hud-status">
@@ -40,6 +40,18 @@
         <span class="status-label">Fleet</span>
         <span id="status-fleet" class="status-value running">Running</span>
       </div>
+      <div class="status-row">
+        <span class="status-label">Sun</span>
+        <span id="status-sun" class="status-value running">Day</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Shading</span>
+        <span id="status-shading" class="status-value">Assigned</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Maps</span>
+        <span id="status-maps" class="status-value">All maps</span>
+      </div>
     </div>
 
     <div id="hud-buttons">
@@ -47,6 +59,10 @@
       <button id="btn-view-fly" class="hud-btn" data-view="fly">2 · Free-fly</button>
       <button id="btn-view-dock" class="hud-btn" data-view="dock">3 · Docking POV</button>
       <button id="btn-pause" class="hud-btn">⏸ Pause fleet</button>
+      <button id="btn-sun" class="hud-btn">🌑 L · Eclipse</button>
+      <button id="btn-shading" class="hud-btn">F · Assigned</button>
+      <button id="btn-maps" class="hud-btn">M · All maps</button>
+      <button id="btn-lamps" class="hud-btn">B · Lamps on</button>
       <button id="btn-help" class="hud-btn ghost">? Controls</button>
     </div>
 
@@ -63,12 +79,18 @@
         <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Down / up</td></tr>
         <tr><td><kbd>Shift</kbd></td><td>Boost (hold)</td></tr>
         <tr><td>Drag</td><td>Look around</td></tr>
+        <tr><th colspan="2">Lighting, shading &amp; mapping</th></tr>
+        <tr><td><kbd>L</kbd></td><td>Sun: Day ⇄ Eclipse (directional light)</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Shading: Assigned → Flat → Gouraud → Phong</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Maps: All → No normal → No env → Diffuse only</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Station point + spot lights on / off</td></tr>
         <tr><th colspan="2">General</th></tr>
         <tr><td>Scroll / <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in / out</td></tr>
         <tr><td><kbd>Space</kbd></td><td>Pause / resume all spacecraft</td></tr>
         <tr><td><kbd>H</kbd></td><td>Toggle this panel</td></tr>
       </table>
-      <p class="help-hint">Tip: in Docking POV, drag to look around the bay.</p>
+      <p class="help-hint">Tip: press <kbd>L</kbd> for Eclipse, then <kbd>F</kbd> to compare
+      the three shading models against the station's own lamps.</p>
     </div>
   </div>
 
